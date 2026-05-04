@@ -165,10 +165,14 @@ jobs:
       - name: Install cargo nextest (self-hosted)
         if: ${{ runner.environment == 'self-hosted' }}
         run: cargo install cargo-nextest --locked
+      - name: Install linker wrapper
+        run: cargo install --git https://github.com/jschwe/rust-linker-concurrency --locked
       - name: Unit tests
         if: ${{ inputs.unit-tests }}
         id: run_unit_tests
         env:
+          RLC_LINKER: "link.exe"
+          CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER: "rust-linker-concurrency"
           NEXTEST_RETRIES: 3 # https://github.com/servo/servo/issues/30683
         run: ./mach test-unit --profile ${{ inputs.profile }} --nextest-profile ci
       # We upload the test-results to Codecov to help us identify flaky unit-tests.
